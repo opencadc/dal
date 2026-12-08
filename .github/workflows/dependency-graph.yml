@@ -17,7 +17,7 @@ jobs:
       projects: >-
         [
             "cadc-dali", "cadc-dali-pg", "cadc-dali-parquet", 
-            "cadc-datalink", "cadc-datalink-server"
+            "cadc-datalink", "cadc-datalink-server",
             "cadc-data-ops-fits",
             "cadc-pkg-server",
             "cadc-soda-server",
