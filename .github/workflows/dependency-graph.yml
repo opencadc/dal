@@ -1,0 +1,24 @@
+name: Update Dependency Graph
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: # Lets you trigger a test run manually in the Actions tab
+
+permissions:
+  contents: write # Required to upload snapshots to GitHub's Dependency Graph API
+
+jobs:
+  dependency-graph:
+    uses: opencadc/.github/.github/workflows/reusable-dependency-graph.yml@main
+    with:
+      projects: >-
+        [
+            "cadc-dali", "cadc-dali-pg", "cadc-dali-parquet", 
+            "cadc-datalink", "cadc-datalink-server"
+            "cadc-data-ops-fits",
+            "cadc-pkg-server",
+            "cadc-soda-server",
+            "dap"
+        ]
