@@ -72,6 +72,7 @@ package ca.nrc.cadc.dali.tables.parquet;
 import ca.nrc.cadc.dali.Circle;
 import ca.nrc.cadc.dali.Interval;
 import ca.nrc.cadc.dali.MultiPolygon;
+import ca.nrc.cadc.dali.MultiShape;
 import ca.nrc.cadc.dali.Point;
 import ca.nrc.cadc.dali.Polygon;
 import ca.nrc.cadc.dali.Shape;
@@ -84,7 +85,9 @@ import ca.nrc.cadc.dali.tables.votable.VOTableField;
 import ca.nrc.cadc.dali.tables.votable.VOTableResource;
 import ca.nrc.cadc.dali.tables.votable.VOTableWriter;
 import ca.nrc.cadc.dali.util.FormatFactory;
+import ca.nrc.cadc.dali.util.IntervalFormat;
 import ca.nrc.cadc.dali.util.MultiPolygonFormat;
+import ca.nrc.cadc.dali.util.MultiShapeFormat;
 import ca.nrc.cadc.dali.util.ShapeFormat;
 import ca.nrc.cadc.dali.util.URIFormat;
 import ca.nrc.cadc.dali.util.UUIDFormat;
@@ -386,6 +389,7 @@ public class ParquetWriter implements TableWriter<VOTableDocument> {
                         formattedRowData.add(data);
                     }
                 } catch (Exception e) {
+                    log.error("Failure while preparing data for field : " + voTableField, e);
                     throw new RuntimeException("Failure while preparing data for field : " + voTableField, e);
                 }
             }
@@ -408,6 +412,9 @@ public class ParquetWriter implements TableWriter<VOTableDocument> {
             } else {
                 throw new UnsupportedOperationException("unexpected Interval type: " + data.getClass().getName());
             }
+        } else if (xtype.equals("multiinterval") && data instanceof Interval[]) {
+            Interval[] da = (Interval[]) data;
+            dataToStore = Interval.toArray(da);
         } else if (xtype.equals("point") && data instanceof Point) {
             Point p = (Point) data;
             dataToStore = p.toArray();
@@ -423,6 +430,10 @@ public class ParquetWriter implements TableWriter<VOTableDocument> {
         } else if (xtype.equals("shape") && data instanceof Shape) {
             Shape s = (Shape) data;
             ShapeFormat shapeFormat = new ShapeFormat();
+            dataToStore = shapeFormat.format(s);
+        } else if (xtype.equals("multishape") && data instanceof MultiShape) {
+            MultiShape s = (MultiShape) data;
+            MultiShapeFormat shapeFormat = new MultiShapeFormat();
             dataToStore = shapeFormat.format(s);
         } else if (data instanceof Date) {
             dataToStore = ((Date) data).getTime();
