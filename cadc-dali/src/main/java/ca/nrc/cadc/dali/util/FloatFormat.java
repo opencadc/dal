@@ -75,16 +75,26 @@ package ca.nrc.cadc.dali.util;
  */
 public class FloatFormat implements Format<Float> {
 
-    /**
-     * Takes the passed in Float and returns the String representation of that Float.
-     * If the Float is null an empty String is returned.
-     *
-     * @param object to format
-     * @return String representation of the Object
-     */
+    private final boolean voTableStyle;
+
+    public FloatFormat() {
+        this(true);
+    }
+    
+    public FloatFormat(boolean voTableStyle) {
+        this.voTableStyle = voTableStyle;
+    }
+    
     public String format(Float object) {
         if (object == null) {
             return "";
+        }
+        if (object.isInfinite() && voTableStyle) {
+            if (object < 0.0) {
+                return "-Inf";
+            } else {
+                return "+Inf";
+            }
         }
         return object.toString();
     }
@@ -98,6 +108,13 @@ public class FloatFormat implements Format<Float> {
     public Float parse(String s) {
         if (s == null || s.isEmpty()) {
             return null;
+        }
+        // VOTable but flexible with case
+        if (s.equalsIgnoreCase("-inf")) {
+            return Float.NEGATIVE_INFINITY;
+        }
+        if (s.equalsIgnoreCase("+inf")) {
+            return Float.POSITIVE_INFINITY;
         }
         return Float.valueOf(s);
     }

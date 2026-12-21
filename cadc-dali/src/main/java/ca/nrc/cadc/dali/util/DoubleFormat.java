@@ -75,6 +75,16 @@ package ca.nrc.cadc.dali.util;
  */
 public class DoubleFormat implements Format<Double> {
 
+    private final boolean voTableStyle;
+    
+    public DoubleFormat() {
+        this(true);
+    }
+    
+    public DoubleFormat(boolean voTableStyle) {
+        this.voTableStyle = voTableStyle;
+    }
+
     /**
      * Takes the passed in Double and returns the String representation of that Double.
      * If the Double is null an empty String is returned.
@@ -87,8 +97,7 @@ public class DoubleFormat implements Format<Double> {
         if (object == null) {
             return "";
         }
-        if (object.isInfinite()) {
-            // IVOA-VOTable compliant
+        if (object.isInfinite() && voTableStyle) {
             if (object < 0.0) {
                 return "-Inf";
             } else {
@@ -108,6 +117,7 @@ public class DoubleFormat implements Format<Double> {
         if (s == null || s.isEmpty()) {
             return null;
         }
+        // VOTable but flexible with case
         if (s.equalsIgnoreCase("-inf")) {
             return Double.NEGATIVE_INFINITY;
         }
