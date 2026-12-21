@@ -65,13 +65,14 @@
 *  $Revision: 4 $
 *
 ************************************************************************
-*/
+ */
 
 package ca.nrc.cadc.dali.util;
 
 import ca.nrc.cadc.util.Log4jInit;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
+import org.junit.Assert;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -79,25 +80,21 @@ import static org.junit.Assert.*;
  *
  * @author jburke
  */
-public class FloatFormatTest
-{
+public class FloatFormatTest {
+
     private static final Logger log = Logger.getLogger(FloatFormatTest.class);
-    static
-    {
+
+    static {
         Log4jInit.setLevel("ca", Level.INFO);
     }
 
-    public FloatFormatTest() { }
+    public FloatFormatTest() {
+    }
 
-    /**
-     * Test of format and parse method, of class FloatFormat.
-     */
     @Test
-    public void testValue()
-    {
+    public void testValue() {
         log.debug("testValue");
-        try
-        {
+        try {
             FloatFormat format = new FloatFormat();
             Float expected = 1.235f;
 
@@ -107,17 +104,14 @@ public class FloatFormatTest
             assertEquals(expected, actual, 0.0);
 
             log.info("testValue passed");
-        }
-        catch(Exception unexpected)
-        {
+        } catch (Exception unexpected) {
             log.error("unexpected exception", unexpected);
             fail("unexpected exception: " + unexpected);
         }
     }
 
     @Test
-    public void testNull() throws Exception
-    {
+    public void testNull() throws Exception {
         log.debug("testNull");
 
         FloatFormat format = new FloatFormat();
@@ -130,5 +124,98 @@ public class FloatFormatTest
 
         log.info("testNull passed");
     }
-    
+
+    @Test
+    public void testNegativeInf() {
+        
+        try {
+            String ieee = "-Infinity";
+            String vot = "-Inf";
+            
+            FloatFormat format = new FloatFormat(); // default: VOTable output style
+
+            Float ni = format.parse(ieee); // java == IEEE 754
+            Assert.assertTrue(ni < 0.0);
+            Assert.assertTrue(ni.isInfinite());
+            String nis = format.format(ni);
+            Assert.assertEquals(vot, nis);
+            
+            ni = format.parse(vot); // VOTable
+            Assert.assertTrue(ni < 0.0);
+            Assert.assertTrue(ni.isInfinite());
+            nis = format.format(ni);
+            Assert.assertEquals(vot, nis);
+
+            format = new FloatFormat(false);
+            ni = format.parse(ieee); // java == IEEE 754
+            Assert.assertTrue(ni < 0.0);
+            Assert.assertTrue(ni.isInfinite());
+            nis = format.format(ni);
+            Assert.assertEquals(ieee, nis);
+            
+            ni = format.parse(vot); // VOTable
+            Assert.assertTrue(ni < 0.0);
+            Assert.assertTrue(ni.isInfinite());
+            nis = format.format(ni);
+            Assert.assertEquals(ieee, nis);
+        } catch (Exception unexpected) {
+            log.error("unexpected exception", unexpected);
+            fail("unexpected exception: " + unexpected);
+        }
+    }
+
+    @Test
+    public void testPositiveInf() {
+        try {
+            String ieee = "Infinity";
+            String vot = "+Inf";
+            
+            FloatFormat format = new FloatFormat(); // default: VOTable output style
+            
+            Float ni = format.parse(ieee);
+            Assert.assertTrue(ni > 0.0);
+            Assert.assertTrue(ni.isInfinite());
+            String nis = format.format(ni);
+            Assert.assertEquals(vot, nis);
+            
+            ni = format.parse("+Inf"); // VOTable
+            Assert.assertTrue(ni > 0.0);
+            Assert.assertTrue(ni.isInfinite());
+            nis = format.format(ni);
+            Assert.assertEquals(vot, nis);
+            
+            format = new FloatFormat(false); // IEEE == java output style
+            ni = format.parse(ieee);
+            Assert.assertTrue(ni > 0.0);
+            Assert.assertTrue(ni.isInfinite());
+            nis = format.format(ni);
+            Assert.assertEquals(ieee, nis);
+            
+            ni = format.parse(vot); // VOTable
+            Assert.assertTrue(ni > 0.0);
+            Assert.assertTrue(ni.isInfinite());
+            nis = format.format(ni);
+            Assert.assertEquals(ieee, nis);
+        } catch (Exception unexpected) {
+            log.error("unexpected exception", unexpected);
+            fail("unexpected exception: " + unexpected);
+        }
+    }
+
+
+    @Test
+    public void testNaN() {
+        FloatFormat format = new FloatFormat();
+        try {
+            String expected = "NaN";
+            
+            Float ni = format.parse(expected); // java == IEEE 754 == VOTable
+            Assert.assertTrue(ni.isNaN());
+            String nis = format.format(ni);
+            Assert.assertEquals(expected, nis);
+        } catch (Exception unexpected) {
+            log.error("unexpected exception", unexpected);
+            fail("unexpected exception: " + unexpected);
+        }
+    }
 }
